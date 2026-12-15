@@ -1,0 +1,51 @@
+# Git and local tooling
+.git
+.github
+.githooks
+.vscode
+.idea
+
+# Python environments and generated files
+.venv
+venv
+env
+ENV
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.egg-info
+build
+dist
+
+# Frontend dependencies and build output
+frontend/node_modules
+frontend/dist
+frontend/.vite
+
+# Secrets and local configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets
+
+# Local or sensitive datasets; keep directory sentinels for Docker COPY
+data/raw/**
+!data/raw/.gitkeep
+data/interim/**
+!data/interim/.gitkeep
+data/processed/**
+!data/processed/.gitkeep
+data/index/**
+!data/index/.gitkeep
+data/eval/**
+!data/eval/.gitkeep
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db
