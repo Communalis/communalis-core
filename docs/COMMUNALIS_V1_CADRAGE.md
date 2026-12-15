@@ -448,9 +448,11 @@ Chaque script doit avoir des entrées explicites, produire un résultat vérifia
 
 - `main`: version stable;
 - `develop`: branche d'intégration;
-- `feature/*`: fonctionnalités;
+- `feat/*`: fonctionnalités;
 - `fix/*`: corrections;
 - `docs/*`: documentation.
+
+Le préfixe des branches reprend le type Conventional Commit (`feat`, et non `feature`); par exemple, `feat/retriever-bm25` accompagne des commits `feat(retrieval): ajouter le retriever BM25`.
 
 Aucun développeur ne pousse directement sur `main`. Toute intégration passe par une Pull Request contenant:
 
