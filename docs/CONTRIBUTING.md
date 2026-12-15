@@ -2,7 +2,7 @@
 
 ## Travail sur une fonctionnalité
 
-1. Créer une branche `feature/<nom>`.
+1. Créer une branche dont le préfixe correspond au type de changement, par exemple `feat/<nom>`, `fix/<nom>` ou `docs/<nom>`.
 2. Respecter les contrats Pydantic et les interfaces existantes.
 3. Ajouter les tests unitaires ou d'intégration concernés.
 4. Ouvrir une Pull Request vers `develop`.
@@ -14,9 +14,11 @@ Chaque PR doit représenter une seule fonctionnalité, correction ou évolution 
 
 - `main` : version stable.
 - `develop` : intégration.
-- `feature/<nom>` : une fonctionnalité atomique.
+- `feat/<nom>` : une fonctionnalité atomique.
 - `fix/<nom>` : une correction atomique.
 - `docs/<nom>` : documentation.
+
+Le préfixe de branche reprend le type Conventional Commit (`feat`, et non `feature`). Par exemple, la branche `feat/retriever-bm25` peut contenir des commits `feat(retrieval): ajouter le retriever BM25`. Les branches `fix/*` et `docs/*` suivent le même principe.
 
 Pousser directement sur `main` est interdit dès que le dépôt distant est configuré.
 
