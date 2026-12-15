@@ -1,0 +1,53 @@
+name: Validation des Pull Requests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Valider le titre
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! printf '%s' "$PR_TITLE" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9_.-]+\))?!?: [^ ]'; then
+            echo "Titre invalide. Format attendu: feat(scope): description en francais"
+            exit 1
+          fi
+
+      - name: Relever la taille de la PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=$(gh pr view "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --json files --jq '.files | length')
+          additions=$(gh pr view "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --json additions --jq '.additions')
+          echo "Nombre de fichiers modifies: $files"
+          echo "Nombre de lignes ajoutees: $additions"
+          if [ "$files" -gt 25 ]; then
+            echo "Cette PR modifie trop de fichiers pour une fonctionnalite atomique."
+            exit 1
+          fi
+          if [ "$additions" -gt 800 ]; then
+            echo "Cette PR ajoute trop de lignes pour une fonctionnalite atomique."
+            exit 1
+          fi
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rechercher les secrets
+        uses: gitleaks/gitleaks-action@v2
