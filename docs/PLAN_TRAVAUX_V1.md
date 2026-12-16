@@ -50,9 +50,9 @@ travail; demander une coordination avant de toucher un chemin déjà attribué.
 | C0 | Collecter les documents des quatre solutions et confirmer provenance, version, propriétaire, autorisation, restrictions et formats; préparer des questions de référence. | — | Aucun fichier de code; documents dans l'espace approuvé convenu | À attribuer — coordinateur de collecte | En cours | Ne transmettre au dépôt que les documents approuvés et admissibles au stockage choisi. |
 | T1 | Stabiliser le contrat d'un passage indexable et d'une source citée : identifiants, titre, solution, texte, page et score lorsque pertinent. Ajouter des tests de validation du contrat avec données synthétiques. | — | `backend/app/schemas/contracts.py`, `backend/tests/test_contracts.py` | jerryjunior1 | Terminé | Contrat et tests synthétiques fusionnés dans `develop` (#7). |
 | T2 | Découper du texte normalisé en passages traçables; définir les règles de taille et de chevauchement, tester les cas vides, courts et longs, la conservation des métadonnées et le rejet des paramètres non entiers. Ne pas choisir d'extracteur PDF/Office sans connaître les formats du corpus. | T1 | `backend/app/ingestion/chunking.py`, `backend/tests/test_chunking.py` | jerryjunior1 | Terminé | Découpage, métadonnées et validation entière des paramètres (`chunk_size`, `chunk_overlap`, `start_index`) fusionnés dans `develop` (#8, #13). Les lecteurs de formats restent hors périmètre (R1). |
-| T3 | Construire un stockage d'index local reproductible, avec chargement, validation et erreurs explicites; ajouter une commande de reconstruction. | T1, T2 | `backend/app/retrieval/index_store.py`, `scripts/rebuild_index.py`, `backend/tests/test_index_store.py` | jerryjunior1 | En cours | Tester avec des passages synthétiques; ne pas versionner l'index généré. |
-| T4 | Implémenter BM25 : classement, limite `k`, filtres de périmètre et de solution, résultats vides. | T1, T3 | `backend/app/retrieval/bm25.py`, `backend/tests/test_bm25.py` | À attribuer | À faire | Tests déterministes sur un mini-corpus synthétique; vérifier qu'aucun résultat hors filtre ne fuit. |
-| T5 | Transformer un manifeste et des textes d'entrée autorisés en passages normalisés avec validation et erreurs explicites. | T1, T2 | `scripts/ingest.py`, `backend/tests/test_ingest_script.py` | À attribuer | À faire | Les tests utilisent uniquement des fichiers synthétiques; les lecteurs spécifiques aux vrais formats sont dans R1. |
+| T3 | Construire un stockage d'index local reproductible, avec chargement, validation et erreurs explicites; ajouter une commande de reconstruction. | T1, T2 | `backend/app/retrieval/index_store.py`, `scripts/rebuild_index.py`, `backend/tests/test_index_store.py` | jerryjunior1 | Terminé | Stockage et reconstruction fusionnés dans `develop` (#15). Tests synthétiques et chaîne CLI ingestion → index vérifiés; l'implémentation BM25 reste dans T4. |
+| T4 | Implémenter BM25 : classement, limite `k`, filtres de périmètre et de solution, résultats vides. | T1, T3 | `backend/app/retrieval/bm25.py`, `backend/tests/test_bm25.py` | jerryjunior1 (Jerry) | En cours | Travail attribué. Tester sur un mini-corpus synthétique; vérifier qu'aucun résultat hors filtre ne fuit. Ne pas modifier ses fichiers réservés en parallèle. |
+| T5 | Transformer un manifeste et des textes d'entrée autorisés en passages normalisés avec validation et erreurs explicites. | T1, T2 | `scripts/ingest.py`, `backend/tests/test_ingest_script.py` | zcodeur 228 | Terminé | Ingestion de textes UTF-8 normalisés et écriture JSONL fusionnées dans `develop` (#17); tests synthétiques passés. Les lecteurs de formats réels et les pages restent dans R1. |
 | T6 | Brancher le retriever dans l'API; couvrir une réponse sourcée et le refus lorsque la recherche ne fournit pas de preuve suffisante. | T1, T4 | `backend/app/api/dependencies.py`, `backend/tests/test_ask.py` | À attribuer | À faire | Préserver le comportement de refus actuel quand aucun résultat n'est disponible. |
 | T7 | Créer une évaluation technique reproductible sur des questions et documents synthétiques : pertinence des résultats, respect des filtres et cas sans réponse. | T4, T6 | `backend/app/evaluation/`, `backend/tests/test_evaluation.py` | À attribuer | À faire | Ne pas fixer de seuil de qualité métier avant d'avoir des questions et documents représentatifs approuvés. |
 | T8 | Présenter les réponses, citations (titre et page si disponible), chargement, refus et erreurs API dans l'interface. | T1, T6 | `frontend/src/main.jsx`, `frontend/src/styles.css` | À attribuer | À faire | Utiliser des réponses synthétiques; vérifier `npm run build` depuis `frontend`. |
@@ -62,6 +62,27 @@ travail; demander une coordination avant de toucher un chemin déjà attribué.
 | R1 | Implémenter les lecteurs des formats réellement reçus et approuvés; conserver page et métadonnées jusqu'au chunk. | C0, T2, T5 | `backend/app/ingestion/readers/`, `backend/tests/test_document_readers.py` | À attribuer | Bloqué | Débloquer seulement après confirmation des formats et disponibilité de documents autorisés pour les tests. |
 | R2 | Exécuter le pipeline sur le corpus approuvé, vérifier ingestion, index, sources, filtres, refus et qualité des réponses sur les questions de référence. | C0, R1, T4, T7 | `data/manifest.jsonl`; données sources dans l'emplacement approuvé, hors Git si elles ne sont pas publiables | À attribuer — responsable corpus | Bloqué | Les jeux réels et comptes rendus ne sont versionnés que s'ils sont autorisés et ne divulguent aucune information sensible. Consigner les limites et résultats agrégés. |
 | R3 | Valider le parcours complet du pilote et documenter les commandes reproductibles, limites connues et critères de passage à une démo. | T7, T8, D2, D3, R2 | `README.md`, `docs/COMMUNALIS_V1_CADRAGE.md` | À attribuer — responsable intégration | Bloqué | Déclarer la V1 prête à évaluer seulement après validation réelle; ne pas confondre succès des tests synthétiques et qualité métier. |
+
+## Points de vigilance différés
+
+Ces constats sont consignés pour être traités au bon moment; ils ne justifient
+pas une refonte préventive pendant les travaux en cours.
+
+- **Avant l'ingestion du corpus réel (C0/R2) :** confirmer les règles
+  d'autorisation, de licence et de sensibilité. Harmoniser ensuite ces règles
+  entre `scripts/validate.py` et `scripts/ingest.py`. Le validateur accepte
+  actuellement un manifeste vide comme valide; ce résultat ne signifie pas
+  qu'un corpus a été vérifié.
+- **Après confirmation des formats (R1) :** ajouter seulement les lecteurs
+  effectivement nécessaires et vérifier que les pages et métadonnées restent
+  attachées aux passages. T5 ne traite actuellement que du texte UTF-8
+  normalisé.
+- **Après l'intégration de T4/T6 :** vérifier le parcours de recherche et de
+  réponse sur des passages synthétiques, puis sur un petit échantillon réel
+  autorisé. Le retrieval BM25 n'est pas encore branché à l'API.
+- **Stockage de `content` :** conserver pour le pilote le texte d'un passage
+  dans le JSONL et l'index dérivé. Ne revoir cette duplication que si les
+  mesures du corpus pilote montrent un problème de volume ou de performance.
 
 ## Règles de clôture
 
