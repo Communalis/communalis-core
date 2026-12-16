@@ -21,13 +21,20 @@ from backend.app.schemas.contracts import Passage
         (100, 150),
         (True, 0),
         (100, False),
+        (2.5, 0),
+        (100, 1.5),
+        (100.0, 0),
+        ("100", 0),
     ],
 )
 def test_chunking_config_rejects_invalid_rules(
-    chunk_size: int | bool, chunk_overlap: int | bool
+    chunk_size: object, chunk_overlap: object
 ) -> None:
     with pytest.raises(ValueError):
-        ChunkingConfig(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+        ChunkingConfig(chunk_size=chunk_size, chunk_overlap=chunk_overlap)  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError):
+        split_text("Texte synthetique valide.", chunk_size=chunk_size, chunk_overlap=chunk_overlap)  # type: ignore[arg-type]
 
 
 def test_normalize_text_cleans_whitespace_and_newlines() -> None:
@@ -142,6 +149,18 @@ def test_chunk_pages_preserves_page_numbers_and_unique_chunk_ids() -> None:
     assert all(p.solution == "solution-delta" for p in passages)
 
 
+@pytest.mark.parametrize("bad_start_index", [0, -1, 1.5, True, "1"])
+def test_chunk_text_rejects_invalid_start_index(bad_start_index: object) -> None:
+    with pytest.raises(ValueError):
+        chunk_text(
+            "Texte valide",
+            doc_id="synth-doc-005",
+            title="Titre synthetique",
+            solution="solution-alpha",
+            start_index=bad_start_index,  # type: ignore[arg-type]
+        )
+
+
 def test_chunk_text_rejects_invalid_metadata_even_when_text_is_empty() -> None:
     with pytest.raises(ValidationError):
         chunk_text(
@@ -149,13 +168,4 @@ def test_chunk_text_rejects_invalid_metadata_even_when_text_is_empty() -> None:
             doc_id="",
             title="Titre synthetique",
             solution="solution-alpha",
-        )
-
-    with pytest.raises(ValueError):
-        chunk_text(
-            "Texte valide",
-            doc_id="synth-doc-005",
-            title="Titre synthetique",
-            solution="solution-alpha",
-            start_index=0,
         )

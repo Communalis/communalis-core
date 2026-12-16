@@ -13,6 +13,10 @@ _HORIZONTAL_WS_RE = re.compile(r"[^\S\n]+")
 _MULTI_NEWLINE_RE = re.compile(r"\n{3,}")
 
 
+def _is_valid_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 @dataclass(frozen=True, slots=True)
 class ChunkingConfig:
     """Regles explicites de taille et de chevauchement des passages."""
@@ -21,9 +25,9 @@ class ChunkingConfig:
     chunk_overlap: int = DEFAULT_CHUNK_OVERLAP
 
     def __post_init__(self) -> None:
-        if isinstance(self.chunk_size, bool) or self.chunk_size <= 0:
+        if not _is_valid_int(self.chunk_size) or self.chunk_size <= 0:
             raise ValueError("chunk_size doit etre un entier strictement positif")
-        if isinstance(self.chunk_overlap, bool) or self.chunk_overlap < 0:
+        if not _is_valid_int(self.chunk_overlap) or self.chunk_overlap < 0:
             raise ValueError("chunk_overlap doit etre un entier positif ou nul")
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("chunk_overlap doit etre strictement inferieur a chunk_size")
@@ -126,7 +130,7 @@ def chunk_text(
     start_index: int = 1,
 ) -> list[Passage]:
     """Transforme un texte en passages `Passage` tracables avec metadonnees."""
-    if isinstance(start_index, bool) or start_index < 1:
+    if not _is_valid_int(start_index) or start_index < 1:
         raise ValueError("start_index doit etre un entier >= 1")
 
     segments = split_text(text, chunk_size=chunk_size, chunk_overlap=chunk_overlap)
