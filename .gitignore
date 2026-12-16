@@ -40,6 +40,10 @@ data/index/*
 !data/index/.gitkeep
 data/eval/*
 !data/eval/.gitkeep
+/data/communalis.db
+/data/communalis.db-journal
+/data/communalis.db-wal
+/data/communalis.db-shm
 
 # Editors and operating systems
 .vscode/
