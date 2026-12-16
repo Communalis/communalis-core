@@ -9,6 +9,26 @@
 
 Ce document complète la documentation existante. Il ne constitue pas une décision technique déjà figée. Les équipes restent libres de proposer des améliorations, à condition qu'elles préservent les contrats communs, la traçabilité, la gouvernance et la compatibilité avec la V2.
 
+## État de l'implémentation au 16 décembre 2026
+
+T1, T2, T3, T5 et D1 sont intégrées dans `develop`. T4 (BM25) est en cours.
+Les tests actuels utilisent des données synthétiques; aucun résultat sur le
+corpus réel n'est établi. Le manifeste du dépôt est encore vide.
+
+Le parcours d'ingestion livré accepte des fichiers texte UTF-8 normalisés
+déclarés dans le manifeste, vérifie le booléen `consent`, le chemin et
+l'empreinte SHA-256, puis écrit un passage par ligne dans
+`data/processed/passages.jsonl`. Les lecteurs PDF/Office et la conservation des
+pages restent à réaliser dans R1. La reconstruction produit un index local
+reproductible à partir de ces passages; elle n'implémente pas à elle seule la
+recherche BM25. Le retriever devra être branché à l'API après T4.
+
+Dans le contrat `Passage`, `content` désigne le texte normalisé d'un seul
+passage, et non le document complet ni un résumé généré. Le JSONL traité est la
+source de référence; l'index local actuel en conserve aussi les passages. Cette
+duplication est acceptable pour le corpus pilote et ne doit être optimisée
+qu'en fonction de mesures réelles.
+
 ## 1. Objectif de la V1
 
 Fournir une interface conversationnelle indépendante permettant de poser des questions sur HubCity et ses solutions à partir d'un corpus documentaire autorisé.
@@ -243,14 +263,20 @@ Chaque document possède une ligne JSON dans `manifest.jsonl`:
   "solution": "kiosk",
   "source": "internal_document",
   "license": "authorized_internal",
-  "consent": "documented_validation",
+  "consent": true,
   "sensitivity": "internal",
-  "path": "data/raw/kiosk/security.pdf",
+  "path": "data/raw/kiosk/security.txt",
   "sha256": "..."
 }
 ```
 
 Le manifeste est un registre de provenance, pas une base de données obligatoire. Une base de données pourra ultérieurement gérer les utilisateurs, conversations, journaux ou autorisations dynamiques si un besoin concret apparaît.
+
+Le booléen `consent` ne remplace pas la vérification humaine de la provenance,
+de la licence et de la sensibilité. La politique d'admissibilité et son
+application cohérente par les validateurs doivent être confirmées avec C0 avant
+l'ingestion du corpus réel. L'exemple illustre le type attendu par le code; il
+ne vaut pas approbation d'un document réel.
 
 ### Cycle d'un document
 
@@ -438,9 +464,9 @@ communalis/
 
 ## 14. Scripts initiaux
 
-- `scripts/validate.py`: valide le manifeste, les identifiants, les autorisations et les empreintes SHA-256;
-- `scripts/ingest.py`: extrait, nettoie, découpe et prépare les chunks autorisés;
-- `scripts/rebuild_index.py`: reconstruit l'index sans retraiter inutilement tous les documents.
+- `scripts/validate.py`: effectue actuellement un contrôle de base des champs requis, des identifiants, de la présence des fichiers et des empreintes SHA-256. L'application complète de la politique d'autorisation reste à harmoniser avec l'ingestion;
+- `scripts/ingest.py`: lit actuellement les textes UTF-8 normalisés du manifeste, vérifie leur empreinte et le booléen `consent`, puis les découpe en passages JSONL. Les lecteurs de formats et la conservation des pages restent à réaliser;
+- `scripts/rebuild_index.py`: reconstruit l'index local à partir des passages JSONL. La recherche BM25 est un travail distinct (T4).
 
 Chaque script doit avoir des entrées explicites, produire un résultat vérifiable et pouvoir être lancé localement.
 
