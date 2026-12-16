@@ -11,6 +11,14 @@ uv run uvicorn backend.app.main:app --reload
 
 `uv` gere Python, les dependances, le fichier `uv.lock` et les environnements virtuels. Il offre une resolution deterministe et plus rapide que `pip` seul. Le gestionnaire de package reste `npm` pour le frontend, avec `package-lock.json` versionne.
 
+## Persistance
+
+La base locale par défaut est SQLite (`data/communalis.db`). La variable
+`COMMUNALIS_DATABASE_URL` permet de choisir une autre base, par exemple
+`postgresql+psycopg://utilisateur:mot_de_passe@localhost:5432/communalis`.
+Appliquer le schéma avec `uv run alembic upgrade head`. Ne pas versionner les
+identifiants de connexion.
+
 Documentation locale:
 
 - API: `http://127.0.0.1:8000/docs`
