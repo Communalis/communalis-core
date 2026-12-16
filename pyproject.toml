@@ -25,7 +25,18 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 python_files = ["test_*.py"]
-addopts = "-q"
+
+addopts = [
+    "-v",                   # Remplace "-q" : affiche le chemin et le nom de chaque test + PASSED/FAILED
+    "--tb=short",           # Tracebacks courts en cas d'erreur (va droit à l'essentiel)
+    "-ra",                  # Résumé clair à la fin pour les tests échoués, ignorés ou en erreur
+    "--strict-markers",     # Sécurise l'utilisation des décorateurs @pytest.mark
+]
+
+# Masque uniquement le bruit externe (FastAPI/Starlette) tout en gardant vos propres warnings
+filterwarnings = [
+    "ignore:Using `httpx` with `starlette\\.testclient` is deprecated:UserWarning",
+]
 
 [tool.setuptools.packages.find]
 include = ["backend*"]
