@@ -9,19 +9,22 @@
 
 Ce document complète la documentation existante. Il ne constitue pas une décision technique déjà figée. Les équipes restent libres de proposer des améliorations, à condition qu'elles préservent les contrats communs, la traçabilité, la gouvernance et la compatibilité avec la V2.
 
-## État de l'implémentation au 16 décembre 2026
+## État de l'implémentation au 17 décembre 2026
 
-T1, T2, T3, T5 et D1 sont intégrées dans `develop`. T4 (BM25) est en cours.
-Les tests actuels utilisent des données synthétiques; aucun résultat sur le
-corpus réel n'est établi. Le manifeste du dépôt est encore vide.
+T1, T2, T3, T4, T5, T6 et D1 sont intégrées dans `develop`. T7 est attribuée à
+Jerry, T8 à zcodeur 228 et D2 à Mathias; ces tâches restent à faire. C0 est en
+cours avec Théophile et l'équipe de collecte. Les tests actuels utilisent des
+données synthétiques; aucun résultat sur le corpus réel n'est établi. Le
+manifeste du dépôt est encore vide.
 
 Le parcours d'ingestion livré accepte des fichiers texte UTF-8 normalisés
 déclarés dans le manifeste, vérifie le booléen `consent`, le chemin et
 l'empreinte SHA-256, puis écrit un passage par ligne dans
 `data/processed/passages.jsonl`. Les lecteurs PDF/Office et la conservation des
 pages restent à réaliser dans R1. La reconstruction produit un index local
-reproductible à partir de ces passages; elle n'implémente pas à elle seule la
-recherche BM25. Le retriever devra être branché à l'API après T4.
+reproductible à partir de ces passages. BM25 est maintenant branché à
+`/v1/ask` (T6); en l'absence d'index exploitable, l'API conserve le
+comportement de refus.
 
 Dans le contrat `Passage`, `content` désigne le texte normalisé d'un seul
 passage, et non le document complet ni un résumé généré. Le JSONL traité est la
