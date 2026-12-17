@@ -1,0 +1,1 @@
+"""Gestion des conversations persistantes."""

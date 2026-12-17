@@ -9,7 +9,12 @@ class Orchestrator:
         self.retriever = retriever
         self.generator = generator
 
-    def run(self, request: AskRequest) -> AskResponse:
+    def run(
+        self,
+        request: AskRequest,
+        *,
+        messages: list[dict[str, str]] | None = None,
+    ) -> AskResponse:
         trace_id = str(uuid4())
         results = self.retriever.search(
             request.question,
@@ -29,7 +34,7 @@ class Orchestrator:
             )
 
         answer = self.generator.generate(
-            messages=[{"role": "user", "content": request.question}],
+            messages=messages or [{"role": "user", "content": request.question}],
             context=results,
         )
         sources = [
