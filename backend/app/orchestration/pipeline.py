@@ -40,7 +40,7 @@ class Orchestrator:
         sources = [
             {
                 "doc_id": result.doc_id,
-                "title": result.doc_id,
+                "title": result.title,
                 "page": result.page,
             }
             for result in results

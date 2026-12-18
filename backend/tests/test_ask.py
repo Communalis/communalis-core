@@ -71,7 +71,7 @@ def test_ask_returns_sourced_answer_with_bm25_index(
     assert len(body["sources"]) == 1
     assert body["sources"][0]["doc_id"] == "synth-alpha-01"
     assert body["sources"][0]["page"] == 2
-    assert body["sources"][0]["title"]
+    assert body["sources"][0]["title"] == "Guide synthetique alpha"
 
 
 def test_ask_refuses_when_bm25_finds_no_matching_evidence(
