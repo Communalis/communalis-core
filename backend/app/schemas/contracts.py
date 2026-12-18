@@ -1,4 +1,6 @@
+from datetime import datetime
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
@@ -34,7 +36,7 @@ class AskRequest(BaseModel):
     question: NonEmptyStr = Field(min_length=1, max_length=4000)
     scope: Literal["ecosystem", "solution"] = "ecosystem"
     language: str = "fr"
-    conversation_id: str | None = None
+    conversation_id: UUID | None = None
     solutions: list[str] | None = None
 
 
@@ -76,3 +78,18 @@ class AskResponse(BaseModel):
     retriever: str
     generator: str
     trace_id: str
+    conversation_id: UUID | None = None
+
+
+class ConversationMessageResponse(BaseModel):
+    id: UUID
+    role: Literal["user", "assistant"]
+    content: str
+    created_at: datetime
+
+
+class ConversationResponse(BaseModel):
+    id: UUID
+    created_at: datetime
+    updated_at: datetime
+    messages: list[ConversationMessageResponse] = Field(default_factory=list)
