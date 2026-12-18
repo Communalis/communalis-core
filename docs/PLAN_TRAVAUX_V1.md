@@ -59,7 +59,7 @@ travail; demander une coordination avant de toucher un chemin déjà attribué.
 | D1 | Ajouter la persistance des conversations et messages avec SQLAlchemy 2.x, migrations Alembic et configuration sélectionnant SQLite ou PostgreSQL. | — | `pyproject.toml`, `uv.lock`, `alembic.ini`, `backend/app/persistence/`, `backend/app/core/database.py`, `backend/migrations/`, `backend/tests/test_persistence.py` | @leadertgn | Terminé | Un seul responsable pour les dépendances et la configuration DB. Pas de SQL brut dans les repositories; tester les migrations et le stockage. |
 | D2 | Ajouter la création, la reprise et la suppression manuelle d'une conversation; persister le transcript et ne transmettre au générateur que la fenêtre de contexte convenue. | D1, T6 | `backend/app/api/routes/conversations.py`, `backend/app/conversations/`, `backend/app/api/routes/ask.py`, `backend/app/orchestration/pipeline.py`, `backend/app/schemas/contracts.py`, `backend/tests/test_conversations.py`, `backend/tests/test_ask_history.py` | zcodeur 228 | Terminé | Réalisée par zcodeur 228 (initialement attribuée à Mathias); création, reprise, suppression, transcript persistant et fenêtre de dix messages précédents; suite backend (95 tests) passée avec `uv run pytest`; PR #24 fusionnée. L'identifiant seul n'est pas une authentification. |
 | D3 | Conserver l'identifiant de conversation côté navigateur et permettre de reprendre le parcours selon les contrats API; afficher les états d'erreur associés. | D2, T8 | `frontend/src/main.jsx`, `frontend/src/styles.css` | zcodeur 228 | Terminé | Identifiant conservé dans localStorage, transcript restauré via l'API, création si l'identifiant est absent ou invalide et état de reprise avec nouvel essai; build Vite vérifié. PR #27 fusionnée. |
-| R1 | Implémenter les lecteurs des formats réellement reçus et approuvés; conserver page et métadonnées jusqu'au chunk. | C0, T2, T5 | `backend/app/ingestion/readers/`, `backend/tests/test_document_readers.py` | À attribuer | Bloqué | Débloquer seulement après confirmation des formats et disponibilité de documents autorisés pour les tests. |
+| R1 | Implémenter les lecteurs des formats réellement reçus et approuvés; conserver page et métadonnées jusqu'au chunk. | C0, T2, T5 | `backend/app/ingestion/readers/`, `backend/tests/test_document_readers.py` | @leadertgn | En cours | Formats confirmés: `.md`, `.txt`, `.pdf` avec texte extractible; documents sans images ni tableaux, sans OCR. Lecteurs modulaires et flux PDF jusqu'à la réponse API vérifiés sur fixtures synthétiques; 103 tests backend passés. Valider sur des échantillons réels autorisés dans R2. |
 | R2 | Exécuter le pipeline sur le corpus approuvé, vérifier ingestion, index, sources, filtres, refus et qualité des réponses sur les questions de référence. | C0, R1, T4, T7 | `data/manifest.jsonl`; données sources dans l'emplacement approuvé, hors Git si elles ne sont pas publiables | À attribuer — responsable corpus | Bloqué | Les jeux réels et comptes rendus ne sont versionnés que s'ils sont autorisés et ne divulguent aucune information sensible. Consigner les limites et résultats agrégés. |
 | R3 | Valider le parcours complet du pilote et documenter les commandes reproductibles, limites connues et critères de passage à une démo. | T7, T8, D2, D3, R2 | `README.md`, `docs/COMMUNALIS_V1_CADRAGE.md` | À attribuer — responsable intégration | Bloqué | Déclarer la V1 prête à évaluer seulement après validation réelle; ne pas confondre succès des tests synthétiques et qualité métier. |
 
@@ -73,13 +73,13 @@ pas une refonte préventive pendant les travaux en cours.
   entre `scripts/validate.py` et `scripts/ingest.py`. Le validateur accepte
   actuellement un manifeste vide comme valide; ce résultat ne signifie pas
   qu'un corpus a été vérifié.
-- **Après confirmation des formats (R1) :** ajouter seulement les lecteurs
-  effectivement nécessaires et vérifier que les pages et métadonnées restent
-  attachées aux passages. T5 ne traite actuellement que du texte UTF-8
-  normalisé.
-- **Validation du retrieval (T4/T6/T7) :** BM25 est branché à l'API et couvert
-  par des tests synthétiques. Compléter l'évaluation technique dans T7, puis
-  valider sur un petit échantillon réel autorisé dans R2.
+- **Après confirmation des formats (R1) :** les lecteurs `.md`, `.txt` et PDF
+  textuels sont séparés par extension; les PDF sans texte extractible et les
+  formats inconnus sont rejetés. Vérifier la pagination et les métadonnées sur
+  des exemples autorisés dès qu'ils sont disponibles. L'OCR reste hors périmètre.
+- **Validation du retrieval (T4/T6/T7) :** BM25 et l'évaluation technique
+  synthétique T7 sont terminés. Valider le retrieval et la qualité sur un petit
+  échantillon réel autorisé dans R2.
 - **Stockage de `content` :** conserver pour le pilote le texte d'un passage
   dans le JSONL et l'index dérivé. Ne revoir cette duplication que si les
   mesures du corpus pilote montrent un problème de volume ou de performance.

@@ -6,8 +6,14 @@ import pytest
 from scripts.ingest import IngestionError, ingest_manifest, write_passages
 
 
-def _make_entry(root, *, text="Texte synthetique de demonstration.", **overrides):
-    source = root / "source.txt"
+def _make_entry(
+    root,
+    *,
+    text="Texte synthetique de demonstration.",
+    filename="source.txt",
+    **overrides,
+):
+    source = root / filename
     source.write_text(text, encoding="utf-8")
     entry = {
         "doc_id": "synthetic-doc",
@@ -17,7 +23,7 @@ def _make_entry(root, *, text="Texte synthetique de demonstration.", **overrides
         "license": "synthetic",
         "consent": True,
         "sensitivity": "public",
-        "path": "source.txt",
+        "path": filename,
         "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
     }
     entry.update(overrides)
@@ -38,6 +44,27 @@ def test_ingests_authorized_text_into_traced_passages(tmp_path):
     assert passages[0].solution == "solution-test"
     assert passages[0].content == "Premier paragraphe.\n\nDeuxieme paragraphe."
     assert passages[0].page is None
+
+
+def test_ingests_markdown_as_utf8_text(tmp_path):
+    manifest = _make_entry(
+        tmp_path,
+        filename="source.md",
+        text="# Titre synthetique\n\nContenu textuel autorise.",
+    )
+
+    passages = ingest_manifest(manifest, root=tmp_path)
+
+    assert len(passages) == 1
+    assert passages[0].content == "# Titre synthetique\n\nContenu textuel autorise."
+    assert passages[0].page is None
+
+
+def test_rejects_unsupported_document_extension(tmp_path):
+    manifest = _make_entry(tmp_path, filename="source.docx")
+
+    with pytest.raises(IngestionError, match="Extension de document non prise en charge"):
+        ingest_manifest(manifest, root=tmp_path)
 
 
 def test_chunks_long_text_with_stable_unique_ids(tmp_path):

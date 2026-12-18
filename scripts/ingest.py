@@ -1,4 +1,4 @@
-"""Transforme des textes normalises autorises en passages JSONL."""
+"""Transforme des documents autorises en passages JSONL."""
 
 from __future__ import annotations
 
@@ -10,8 +10,9 @@ from typing import Sequence
 
 from pydantic import ValidationError
 
-from backend.app.ingestion.chunking import chunk_text
+from backend.app.ingestion.chunking import chunk_pages
 from backend.app.ingestion.models import DocumentManifestEntry
+from backend.app.ingestion.readers import DocumentReadError, read_document
 from backend.app.schemas.contracts import Passage
 
 
@@ -37,7 +38,7 @@ def ingest_manifest(
     chunk_size: int = 800,
     chunk_overlap: int = 120,
 ) -> list[Passage]:
-    """Valide le manifeste, puis transforme les fichiers texte en passages.
+    """Valide le manifeste, puis extrait et decoupe les documents autorises.
 
     Le champ ``consent`` doit etre strictement ``true``. Le chemin du fichier
     est relatif a ``root`` et le SHA-256 doit correspondre au contenu lu. Les
@@ -91,17 +92,17 @@ def ingest_manifest(
                 f"Ligne {line_number} ({entry.doc_id}): empreinte SHA-256 incorrecte"
             )
         try:
-            text = content_bytes.decode("utf-8")
-        except UnicodeDecodeError as exc:
+            pages = read_document(document_path, content_bytes)
+        except DocumentReadError as exc:
             raise IngestionError(
-                f"Ligne {line_number} ({entry.doc_id}): le fichier doit etre un texte UTF-8 normalise"
+                f"Ligne {line_number} ({entry.doc_id}): extraction impossible: {exc}"
             ) from exc
-        if not text.strip():
+        if not any(text.strip() for _, text in pages):
             raise IngestionError(f"Ligne {line_number} ({entry.doc_id}): texte vide")
 
         try:
-            document_passages = chunk_text(
-                text,
+            document_passages = chunk_pages(
+                pages,
                 doc_id=entry.doc_id,
                 title=entry.title,
                 solution=entry.solution,

@@ -24,6 +24,26 @@ Documentation locale:
 - API: `http://127.0.0.1:8000/docs`
 - Santé: `http://127.0.0.1:8000/v1/health`
 
+## Ingestion documentaire
+
+Les extensions acceptées sont `.md`, `.txt` et `.pdf`. Les fichiers Markdown et texte doivent être en UTF-8. Les PDF doivent contenir
+une couche de texte extractible; les PDF numérisés sans texte et l'OCR ne sont
+pas pris en charge. Une extension inconnue ou un fichier illisible provoque
+une erreur d'ingestion explicite.
+
+Après avoir ajouté les entrées autorisées au manifeste, depuis la racine du
+dépôt:
+
+```powershell
+uv run python scripts/ingest.py --root "C:\chemin\vers\documents"
+uv run python scripts/rebuild_index.py
+```
+
+Le champ `path` du manifeste est relatif à la racine passée avec `--root`.
+L'ingestion écrit les passages dans `data/processed/passages.jsonl`, puis la
+reconstruction écrit l'index BM25 dans `data/index/index.json`. Garder les
+documents sources hors Git s'ils sont sensibles ou non publiables.
+
 ## Demarrage frontend
 
 ```powershell
